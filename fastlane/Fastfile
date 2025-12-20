@@ -139,7 +139,7 @@ platform :ios do
   desc 'Post a message to slack.'
   desc ''
   private_lane :post_to_slack do |options|
-    if ENV['SLACK_URL'].nil?
+    if ENV['SLACK_URL'].nil? && ENV['SLACK_URL'] != "TO_DO"
       payload_text = options[:output] || ''
       message = options[:message]
       success = options[:success]
