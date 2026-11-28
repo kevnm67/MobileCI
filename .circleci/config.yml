@@ -79,9 +79,7 @@ workflows:
                       - run: .circleci/scripts/tree_gate.sh --self-test
                   filters:
                       branches:
-                          # Dependabot branches buy no macOS run: a bump is tested once a person
-                          # rebases it onto a branch of their own (as #225 did for #219-#223).
-                          ignore: [main, /^hotfix.*/, /^release\/.*/, /^dependabot\/.*/]
+                          ignore: *branch_filters
 
             - <<: *run_tests
 
