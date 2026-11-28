@@ -84,9 +84,18 @@ A playground for GitHub actions and CI's for iOS development.
 ### <img height="24" width="24" src="https://unpkg.com/simple-icons@latest/icons/circleci.svg" /> Circle CI
 
 The [config file](.circleci/config.yml) defines multiple jobs and the workflow for circle builds.
-To save macOS credits, `test` on main halts green when it already passed on the same git tree in the
-merged PR ([tree_gate.sh](.circleci/scripts/tree_gate.sh)). Dependabot PRs run lint, build and unit
-tests like any other PR (this repo has no UI suites to skip), so a green bump merges as is.
+`prepare` (Danger and the gate self-tests) runs on a Linux `small` container; `test` runs on macOS.
+To save macOS credits:
+
+- `test` halts green when the change touches only root Markdown, `docs/`, `LICENSE` or `.github/`
+  ([docs_gate.sh](.circleci/scripts/docs_gate.sh)): the PR's diff against `main`, or the commit
+  itself on main.
+- `test` on main halts green when it already passed on the same git tree in the merged PR
+  ([tree_gate.sh](.circleci/scripts/tree_gate.sh)).
+- `test` installs `xcresultparser` from a Homebrew bottle instead of building it from a tap.
+
+Dependabot PRs run lint, build and unit tests like any other PR (this repo has no UI suites to
+skip), so a green bump merges as is.
 
 ### <img height="24" width="24" src="https://unpkg.com/simple-icons@latest/icons/travisci.svg" /> Travis CI
 

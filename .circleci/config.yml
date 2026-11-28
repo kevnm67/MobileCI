@@ -1,6 +1,7 @@
 version: 2.1
 orbs:
   ios: kevnm67/ios-orb@3.4.0
+  ruby: circleci/ruby@3.0.0
   slack: circleci/slack@4.12.0
 
 ios_contexts: &ios_contexts [iOS, slack, qlty-credentials]
@@ -9,20 +10,30 @@ ios_contexts: &ios_contexts [iOS, slack, qlty-credentials]
 # already passed on. `test` records that tree off main and halts green on main on a match.
 # A halted job still boots its macOS machine (~200 credits), not the ~700 of a full one.
 commands:
+    # Scratch checkout for the gates: the job's own checkout needs an empty working dir.
+    gate_checkout:
+        steps:
+            - checkout:
+                  path: /tmp/gate-src
+    # Docs, LICENSE and .github/ changes cannot change what `test` builds or runs.
+    halt_if_docs_only:
+        steps:
+            - gate_checkout
+            - run:
+                  name: Halt if only docs changed
+                  command: /tmp/gate-src/.circleci/scripts/docs_gate.sh halt-if-docs-only /tmp/gate-src
     halt_if_verified:
         steps:
-            # Scratch checkout: the job's own checkout needs an empty working dir.
-            - checkout:
-                  path: /tmp/tree-gate-src
+            - gate_checkout
             - run:
                   name: Compute the tree gate key
-                  command: /tmp/tree-gate-src/.circleci/scripts/tree_gate.sh key /tmp/tree-gate-src
+                  command: /tmp/gate-src/.circleci/scripts/tree_gate.sh key /tmp/gate-src
             - restore_cache:
                   key: &tree_key v1-tree-{{ .Environment.CIRCLE_JOB }}-{{ .Environment.CIRCLE_NODE_INDEX }}-{{ checksum ".tree-gate/key" }}
             - run:
                   name: Halt if this tree already passed
                   command: |
-                      /tmp/tree-gate-src/.circleci/scripts/tree_gate.sh halt-if-verified /tmp/tree-gate-src
+                      /tmp/gate-src/.circleci/scripts/tree_gate.sh halt-if-verified /tmp/gate-src
                       rm -rf .tree-gate
     record_tree:
         steps:
@@ -37,13 +48,22 @@ run_tests: &run_tests
     ios/test:
         name: test
         context: *ios_contexts
+        # `prepare` runs on Linux now, so there is no workspace; gems come from the cache.
+        attach_workspace: false
         with_spm: true
         lane: test_iphone_pro
+        # The orb's coverage export falls back to building xcresultparser from a tap (~60s).
+        # Homebrew core's bottle installs in seconds.
+        pretest_steps:
+          - run:
+                name: Install xcresultparser
+                command: command -v xcresultparser >/dev/null || brew install xcresultparser
         # Main's coverage includes the SPM checkouts under DerivedData (Nimble, Quick), so qlty's
         # 90% file-presence validation fails (build 642: 16.47% of files present).
         qlty_skip_errors: true
         # Conditions stay inline: pipeline values do not resolve in a command an orb job calls.
         pre-steps:
+          - halt_if_docs_only
           - when:
                 condition: &on_main
                     equal: [main, << pipeline.git.branch >>]
@@ -65,18 +85,31 @@ deploy_filters: &deploy_filters
     tags:
         only: /.*/
 
+########
+# jobs #
+########
+jobs:
+    # Danger and the gate self-tests need no Mac: Linux small is 5 credits/min, macOS ~200.
+    # Danger skips itself outside a pull request.
+    prepare:
+        executor:
+            name: ruby/default
+            resource_class: small
+        steps:
+            - checkout
+            - ruby/install-deps
+            - run: bundle exec danger
+            - run: .circleci/scripts/tree_gate.sh --self-test
+            - run: .circleci/scripts/docs_gate.sh --self-test
+
 #############
 # workflows #
 #############
 workflows:
     build-and-test:
         jobs:
-            - ios/run_with_setup:
-                  name: prepare
+            - prepare:
                   context: *ios_contexts
-                  scripts:
-                      - run: bundle exec danger
-                      - run: .circleci/scripts/tree_gate.sh --self-test
                   filters:
                       branches:
                           ignore: *branch_filters
@@ -85,8 +118,7 @@ workflows:
 
     build-test-deploy:
         jobs:
-            - ios/run_with_setup:
-                  name: prepare
+            - prepare:
                   context: *ios_contexts
                   filters:
                       branches:
