@@ -24,9 +24,6 @@ dependencies:
                 - Carthage/*
                 - Gemfile
                 - Gemfile.lock
-                - Podfile
-                - Podfile.lock
-                - Pods/*
                 - Romefile
 documentation:
     - changed-files:
