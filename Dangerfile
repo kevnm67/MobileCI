@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 @ci_files = ['Dangerfile', 'Fastfile', 'config.yml', 'Matchfile', 'Deliverfile', 'Precheckfile', 'Appfile']
-@watched_files = %w[Gemfile Cartfile Cartfile.private podfile Brewfile Makefile]
+@watched_files = %w[Gemfile Cartfile Cartfile.private Brewfile Makefile]
 
 # determine if any of the files were modified
 def did_modify(files_array)
@@ -55,7 +55,7 @@ markdown_files = (git.added_files.grep(%r{.*\.md/}) + git.modified_files.grep(%r
 unless markdown_files.empty?
   # Run proselint to lint and check spelling
   prose.language = 'en-us'
-  prose.ignored_words = %w[dependabot kevnm67 podfile cartfile]
+  prose.ignored_words = %w[dependabot kevnm67 cartfile]
   prose.ignore_acronyms = true
   prose.ignore_numbers = true
   prose.lint_files markdown_files
