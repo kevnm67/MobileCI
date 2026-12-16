@@ -1,19 +1,19 @@
 CI/CD:
     - changed-files:
           - any-glob-to-any-file:
-                - .circleci/*
+                - .circleci/**
                 - .codeclimate.yml
-                - .github/*
+                - .github/**
                 - .ruby-version
                 - .swift-version
                 - Dangerfile
-                - fastlane/*
+                - fastlane/**
                 - Makefile
                 - travis.yml
 Tests:
     - changed-files:
           - any-glob-to-any-file:
-                - Tests/*
+                - Tests/**
 dependencies:
     - changed-files:
           - any-glob-to-any-file:
@@ -21,7 +21,7 @@ dependencies:
                 - Brewfile
                 - Cartfile
                 - Cartfile.private
-                - Carthage/*
+                - Carthage/**
                 - Gemfile
                 - Gemfile.lock
                 - Romefile
@@ -29,8 +29,8 @@ documentation:
     - changed-files:
           - any-glob-to-any-file:
                 - CHANGELOG.md
-                - doc/*
-                - Documentation/*
+                - doc/**
+                - Documentation/**
                 - jazzy.yml
                 - README.md
 enhancement:

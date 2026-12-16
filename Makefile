@@ -58,6 +58,9 @@ test:
 .PHONY: gates
 gates:
 	@ruby -ryaml -e 'Dir[".github/workflows/*.yml"].each { |f| YAML.load_file(f) }; YAML.load_file(".github/dependabot.yml"); puts "workflow yaml ok"'
+	@.circleci/scripts/tree_gate.sh --self-test
+	@.circleci/scripts/docs_gate.sh --self-test
+	@.circleci/scripts/check_pr_origin.sh --self-test
 	@git diff --check origin/main
 	
 lint_format: format swiftlint
