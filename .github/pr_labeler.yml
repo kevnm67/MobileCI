@@ -4,3 +4,4 @@
 'type: chore': chore/*
 'type: dependencies': [dependabot/*]
 'type: documentation': [doc/*, documentation/*]
+'CI/CD': ci/*
