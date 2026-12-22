@@ -101,6 +101,7 @@ jobs:
             - run: bundle exec danger
             - run: .circleci/scripts/tree_gate.sh --self-test
             - run: .circleci/scripts/docs_gate.sh --self-test
+            - run: .circleci/scripts/check_pr_origin.sh --self-test
 
 #############
 # workflows #
