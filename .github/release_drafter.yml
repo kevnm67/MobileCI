@@ -37,7 +37,7 @@ autolabeler:
           - /feature\/.+/
       body:
           - /JIRA-[0-9]{1,4}/
-change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-template: '- $CHANGE_TITLE $CHANGE_AUTHORS ($CHANGE_REFERENCE)'
 version-resolver:
     major:
         labels:
